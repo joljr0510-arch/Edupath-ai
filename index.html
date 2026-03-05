@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI CareerPath Konselor Pendidikan</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#eef2ff;
+text-align:center;
+padding:40px;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:12px;
+max-width:800px;
+margin:auto;
+box-shadow:0 0 15px rgba(0,0,0,0.1);
+}
+
+input,select{
+width:90%;
+padding:10px;
+margin:8px;
+}
+
+button{
+background:#4a6cff;
+color:white;
+border:none;
+padding:12px;
+border-radius:6px;
+cursor:pointer;
+font-size:16px;
+}
+
+#hasil{
+margin-top:25px;
+text-align:left;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>AI Konselor Pendidikan Cerdas</h2>
+
+<p>Membantu siswa kelas 10 Kurikulum Merdeka menentukan pilihan kelas.</p>
+
+<input id="nama" placeholder="Nama kamu">
+
+<select id="minat">
+<option value="">Pilih Minat</option>
+<option value="sains">Sains</option>
+<option value="teknologi">Teknologi</option>
+<option value="sosial">Sosial</option>
+<option value="bahasa">Bahasa</option>
+<option value="bisnis">Bisnis</option>
+</select>
+
+<select id="bakat">
+<option value="">Pilih Bakat</option>
+<option value="logika">Logika</option>
+<option value="analisis">Analisis</option>
+<option value="komunikasi">Komunikasi</option>
+<option value="kreatif">Kreatif</option>
+</select>
+
+<input id="cita" placeholder="Cita-cita kamu">
+
+<br><br>
+
+<button onclick="analisis()">Analisis AI</button>
+
+<div id="hasil"></div>
+
+<canvas id="grafikNilai"></canvas>
+
+</div>
+
+<script>
+
+function analisis(){
+
+let nama=document.getElementById("nama").value
+let minat=document.getElementById("minat").value
+let cita=document.getElementById("cita").value
+
+let nilai={}
+
+if(minat=="sains"){
+nilai={indo:85,ing:82,mtk:92,ipa:93,ips:78,info:84,sejarah:80,agama:88,pkn:86,pkwu:80,jawa:82}
+}
+
+else if(minat=="teknologi"){
+nilai={indo:80,ing:88,mtk:93,ipa:86,ips:75,info:95,sejarah:78,agama:87,pkn:85,pkwu:84,jawa:80}
+}
+
+else if(minat=="sosial"){
+nilai={indo:88,ing:84,mtk:78,ipa:74,ips:92,info:75,sejarah:91,agama:87,pkn:90,pkwu:85,jawa:86}
+}
+
+else if(minat=="bahasa"){
+nilai={indo:93,ing:94,mtk:75,ipa:73,ips:83,info:77,sejarah:89,agama:86,pkn:84,pkwu:80,jawa:92}
+}
+
+else{
+nilai={indo:86,ing:88,mtk:90,ipa:82,ips:89,info:84,sejarah:85,agama:88,pkn:87,pkwu:91,jawa:84}
+}
+
+let kelas=[
+"Kimia, Biologi, Sosiologi, Bahasa Jepang",
+"Kimia, Biologi, Geografi, Bahasa Jepang",
+"Fisika, Antropologi, Matematika Tingkat Lanjut, Bahasa Inggris Tingkat Lanjut",
+"Informatika, Matematika Tingkat Lanjut, Sejarah Tingkat Lanjut, Bahasa Inggris Tingkat Lanjut",
+"Bahasa Jepang, Bahasa Inggris Lanjut, Antropologi, Sejarah Tingkat Lanjut",
+"Matematika Tingkat Lanjut, Fisika, Bahasa Inggris Tingkat Lanjut, Geografi",
+"Ekonomi, Bahasa Indonesia Tingkat Lanjut, Matematika Tingkat Lanjut, Bahasa Inggris Tingkat Lanjut",
+"Bahasa Indonesia Tingkat Lanjut, Sosiologi, Ekonomi, Bahasa Inggris Tingkat Lanjut",
+"Matematika Tingkat Lanjut, Ekonomi, Geografi, Bahasa Inggris Tingkat Lanjut",
+"Matematika Tingkat Lanjut, Ekonomi, Sejarah Tingkat Lanjut, Bahasa Inggris Tingkat Lanjut"
+]
+
+let skor=[
+nilai.ipa+nilai.ips,
+nilai.ipa+nilai.ips,
+nilai.mtk+nilai.ipa,
+nilai.info+nilai.mtk,
+nilai.ing+nilai.indo,
+nilai.mtk+nilai.ipa,
+nilai.ips+nilai.mtk,
+nilai.ips+nilai.indo,
+nilai.mtk+nilai.ips,
+nilai.mtk+nilai.sejarah
+]
+
+let total=Math.max(...skor)
+
+let persentase=skor.map(s=>Math.round((s/total)*100))
+
+let terbaik=Math.max(...skor)
+let index=skor.indexOf(terbaik)
+
+document.getElementById("hasil").innerHTML=
+
+"<h3>Halo "+nama+"!</h3>"+
+
+"<h4>Kelas yang Paling Cocok</h4>"+
+"<p><b>"+kelas[index]+"</b></p>"+
+
+"<h4>Persentase Kecocokan 10 Pilihan Kelas</h4>"+
+"<p>"+persentase.map((p,i)=> (i+1)+". "+kelas[i]+" : "+p+"%").join("<br>")+"</p>"+
+
+"<p>Rekomendasi ini dibuat berdasarkan minat dan kemampuan akademik kamu. Jika kamu terus mengembangkan kemampuanmu, kamu bisa semakin dekat dengan cita-citamu menjadi "+cita+".</p>"
+
+buatGrafik(nilai)
+
+}
+
+function buatGrafik(nilai){
+
+new Chart(document.getElementById("grafikNilai"),{
+
+type:'bar',
+
+data:{
+labels:["Indonesia","Inggris","Matematika","IPA","IPS","Informatika","Sejarah","Agama","Pancasila","PKWU","Jawa"],
+datasets:[{
+label:"Prediksi Nilai",
+data:[
+nilai.indo,
+nilai.ing,
+nilai.mtk,
+nilai.ipa,
+nilai.ips,
+nilai.info,
+nilai.sejarah,
+nilai.agama,
+nilai.pkn,
+nilai.pkwu,
+nilai.jawa
+]
+}]
+}
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
